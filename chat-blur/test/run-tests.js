@@ -20,15 +20,15 @@ const SITES = [
     name: "Claude",
     url: "https://claude.ai/recents",
     file: "claude.html",
-    neutral: "Claude​",
-    blurred: ["chat1", "chat4", "project", "search1"],
-    visible: ["demo", "demo2", "search2", "new", "heading", "extlink"]
+    neutral: "Claude\u200B",
+    blurred: ["chat1", "chat4", "project", "search1", "design", "session", "artifact"],
+    visible: ["demo", "demo2", "search2", "new", "navprojects", "navdesign", "heading", "extlink"]
   },
   {
     name: "ChatGPT",
     url: "https://chatgpt.com/",
     file: "chatgpt.html",
-    neutral: "ChatGPT​",
+    neutral: "ChatGPT\u200B",
     blurred: ["chat1", "project", "projchat", "search1"],
     visible: ["demo", "new", "extlink"]
   },
@@ -36,9 +36,17 @@ const SITES = [
     name: "Copilot",
     url: "https://m365.cloud.microsoft/chat",
     file: "copilot.html",
-    neutral: "Microsoft 365 Copilot​",
-    blurred: ["chat1", "conv"],
-    visible: ["demo", "answer"]
+    neutral: "Microsoft 365 Copilot\u200B",
+    blurred: ["chat1", "conv", "cpproject", "cpitem"],
+    visible: ["demo", "answer", "navagents"]
+  },
+  {
+    name: "Gemini",
+    url: "https://gemini.google.com/app",
+    file: "gemini.html",
+    neutral: "Gemini\u200B",
+    blurred: ["chat1", "chat2", "gem"],
+    visible: ["demo", "new", "answer"]
   }
 ];
 
@@ -60,7 +68,7 @@ async function filterOf(page, id) {
     args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`]
   });
 
-  await ctx.route(/^https:\/\/(claude\.ai|chatgpt\.com|m365\.cloud\.microsoft)\//, (route) => {
+  await ctx.route(/^https:\/\/(claude\.ai|chatgpt\.com|m365\.cloud\.microsoft|gemini\.google\.com)\//, (route) => {
     const u = new URL(route.request().url());
     const site = SITES.find((s) => new URL(s.url).host === u.host);
     const file = u.pathname.endsWith("_style.css") ? "_style.css" : site.file;
@@ -116,7 +124,7 @@ async function filterOf(page, id) {
     // Neuer Eintrag erscheint (z. B. neuer Chat) → sofort unscharf
     const newFilter = await page.evaluate(() => {
       const a = document.createElement("a");
-      a.href = location.host === "claude.ai" ? "/chat/neu" : location.host === "chatgpt.com" ? "/c/neu" : "/chat/conversation/neu";
+      a.href = location.host === "claude.ai" ? "/chat/neu" : location.host === "chatgpt.com" ? "/c/neu" : location.host === "gemini.google.com" ? "/app/neu" : "/chat/conversation/neu";
       a.textContent = "Neuer Kunde Geheim";
       (document.querySelector("nav, [role=navigation]")).appendChild(a);
       return getComputedStyle(a).filter;
@@ -158,6 +166,22 @@ async function filterOf(page, id) {
     check((await badge()) === "", "AUS: Abzeichen weg");
     await page.close();
   }
+
+  // Update/Installation bei offenem Tab: Skripte werden nachgeladen,
+  // ohne Doppelung oder Konflikt mit dem bereits laufenden Skript
+  await setStore({ enabled: false, strength: 8 });
+  const up = await ctx.newPage();
+  await up.goto(SITES[0].url);
+  await up.waitForTimeout(300);
+  const injected = await sw.evaluate(() => injectIntoOpenTabs().then(() => true, (e) => String(e)));
+  check(injected === true, "\nUpdate: Nachladen in offene Tabs läuft fehlerfrei");
+  await setStore({ enabled: true });
+  await up.waitForTimeout(400);
+  check((await filterOf(up, "chat1")).includes("blur"), "Update: Tab reagiert danach weiter auf AN");
+  await setStore({ enabled: false });
+  await up.waitForTimeout(400);
+  check((await filterOf(up, "chat1")) === "none", "Update: Tab reagiert danach weiter auf AUS");
+  await up.close();
 
   // Blur-Stärke
   await setStore({ enabled: true, strength: 12 });

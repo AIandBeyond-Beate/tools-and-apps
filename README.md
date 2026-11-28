@@ -7,7 +7,7 @@ Präsentationen und Vorlagen liegen getrennt im Repository `Claude`.
 
 | Ordner | Was | Status |
 |---|---|---|
-| [`chat-blur/`](chat-blur/) | Chrome-/Edge-Extension: macht Chat-Titel in Claude, ChatGPT und Microsoft 365 Copilot beim Bildschirmteilen unscharf | Version 1.0.0 |
+| [`chat-blur/`](chat-blur/) | Chrome-/Edge-Extension: macht Chat-Titel in Claude, ChatGPT, Microsoft 365 Copilot und Gemini beim Bildschirmteilen unscharf | Version 1.1.0 |
 
 ## Regeln für neue Tools
 

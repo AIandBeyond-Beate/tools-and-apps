@@ -1,0 +1,46 @@
+/*
+  Chat-Blur – Google Gemini (gemini.google.com)
+
+  ACHTUNG – Annahme: Selektoren nach bestem Wissen, noch nicht mit einem
+  echten Account geprüft. Zusätzlich greift die allgemeine ID-Regel
+  (Links mit ID in der Adresse) aus content.js/blur.css.
+
+  Erfasst:
+  - Chat-Liste „Letzte“ in der Seitenleiste
+  - Gems (eigene Assistenten)
+  - Such-Dialoge und Auswahllisten
+
+  Wenn Gemini sein Layout ändert: neue Selektoren in BEIDE Listen unten
+  eintragen (Unschärfe + Hover).
+*/
+
+html[data-chatblur="on"] :where(
+  a[href^="/app/"],
+  a[href^="https://gemini.google.com/app/"],
+  a[href^="/gem/"],
+  a[href^="https://gemini.google.com/gem/"],
+  [data-test-id="conversation"],
+  conversations-list [role="button"],
+  conversations-list a,
+  .conversation-title,
+  [role="dialog"] [role="option"],
+  [role="listbox"] [role="option"]
+) {
+  filter: blur(var(--chatblur-strength, 8px)) !important;
+  transition: filter 0.15s ease !important;
+}
+
+html[data-chatblur="on"] :where(
+  a[href^="/app/"],
+  a[href^="https://gemini.google.com/app/"],
+  a[href^="/gem/"],
+  a[href^="https://gemini.google.com/gem/"],
+  [data-test-id="conversation"],
+  conversations-list [role="button"],
+  conversations-list a,
+  .conversation-title,
+  [role="dialog"] [role="option"],
+  [role="listbox"] [role="option"]
+):hover {
+  filter: none !important;
+}

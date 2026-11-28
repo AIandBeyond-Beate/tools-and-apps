@@ -1,10 +1,21 @@
 /*
   Chat-Blur – gemeinsame Regeln für alle Tools.
 
-  Die Unschärfe selbst steht in den Dateien unter src/sites/.
-  Dort sind die Selektoren in :where(...) verpackt, damit diese
-  Ausnahmen hier immer gewinnen.
+  Die Selektoren pro Tool stehen in den Dateien unter src/sites/.
+  Alle Unschärfe-Regeln sind in :where(...) verpackt, damit die
+  Demo-Ausnahme unten immer gewinnt.
 */
+
+/* Einzel-Elemente: Links mit ID in der Adresse (erkannt von content.js).
+   Deckt Chats, Projekte, Designs, Artefakte, Code-Sitzungen usw. ab. */
+html[data-chatblur="on"] :where([data-chatblur-item]) {
+  filter: blur(var(--chatblur-strength, 8px)) !important;
+  transition: filter 0.15s ease !important;
+}
+
+html[data-chatblur="on"] :where([data-chatblur-item]):hover {
+  filter: none !important;
+}
 
 /* Demo-Chats: Titel beginnt mit dem Marker (Standard „DEMO“) → immer lesbar. */
 html[data-chatblur="on"] [data-chatblur-demo],

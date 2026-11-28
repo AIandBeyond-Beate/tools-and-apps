@@ -1,14 +1,30 @@
-// Chat-Blur – läuft direkt auf claude.ai, chatgpt.com und Microsoft 365 Copilot.
+// Chat-Blur – läuft direkt auf claude.ai, chatgpt.com, Microsoft 365 Copilot und Gemini.
 // Aufgaben:
 // 1. Schalter am Seitenanfang setzen (html[data-chatblur="on"|"off"]).
 //    Die eigentliche Unschärfe steht in den CSS-Dateien.
-// 2. Demo-Chats markieren: Titel beginnt mit dem Marker → bleibt lesbar.
-// 3. Tab-Titel neutral halten, solange der Schutz an ist.
+// 2. Einzel-Elemente erkennen: Jeder Link auf derselben Website, dessen Adresse
+//    eine ID enthält (Chat, Projekt, Design, Artefakt, Code-Sitzung …), wird
+//    markiert und damit unscharf. Menüpunkte ohne ID bleiben lesbar.
+// 3. Demo-Chats markieren: Titel beginnt mit dem Marker → bleibt lesbar.
+// 4. Tab-Titel neutral halten, solange der Schutz an ist.
 // Es werden keine Daten gesendet. Gelesen werden nur die lokalen Einstellungen.
 
 (() => {
-  if (window.__chatBlurLoaded) return;
-  window.__chatBlurLoaded = true;
+  // Nach einem Update der Extension läuft in offenen Tabs evtl. noch das alte
+  // Skript. Es wird hier sauber beendet, damit sich beide nicht stören.
+  const previous = window.__chatBlur;
+  if (previous) {
+    if (previous.alive()) return;
+    previous.stop();
+  }
+
+  function alive() {
+    try {
+      return Boolean(chrome.runtime && chrome.runtime.id);
+    } catch (e) {
+      return false;
+    }
+  }
 
   const DEFAULTS = {
     enabled: false,
@@ -27,7 +43,7 @@
   let ready = false;
 
   // ---------- Tab-Titel ----------
-  // Das unsichtbare Zeichen am Ende (​) unterscheidet unseren Titel
+  // Das unsichtbare Zeichen am Ende (\u200B) unterscheidet unseren Titel
   // vom Original, falls die Seite selbst z. B. nur „Claude“ setzt.
   const host = location.hostname;
   const NEUTRAL_TITLE =
@@ -35,7 +51,9 @@
       ? "Claude"
       : host.endsWith("chatgpt.com") || host.endsWith("openai.com")
         ? "ChatGPT"
-        : "Microsoft 365 Copilot") + "​";
+        : host.endsWith("gemini.google.com")
+          ? "Gemini"
+          : "Microsoft 365 Copilot") + "\u200B";
 
   let realTitle = null;
 
@@ -59,6 +77,43 @@
     realTitle = null;
   }
 
+  // ---------- Einzel-Elemente (Links mit ID) ----------
+  // Eine ID ist ein Adressteil mit mind. 12 Zeichen aus Buchstaben, Ziffern,
+  // _ oder - und mindestens einer Ziffer. Beispiele:
+  //   /chat/9f1c2a7e-3b4d-…   /code/session_013YM2Jj…   /g/g-p-67a1b2…
+  // Menüpunkte wie /projects, /design, /recents haben keine ID.
+  const ID_PART = /^[A-Za-z0-9_-]{12,}$/;
+  const HAS_DIGIT = /\d/;
+
+  function looksLikeId(part) {
+    return ID_PART.test(part) && HAS_DIGIT.test(part);
+  }
+
+  function isItemLink(a) {
+    const raw = a.getAttribute("href");
+    if (!raw || raw.startsWith("#") || raw.startsWith("javascript:")) return false;
+    let url;
+    try {
+      url = new URL(raw, location.href);
+    } catch (e) {
+      return false;
+    }
+    if (url.hostname !== location.hostname) return false;
+    if (url.pathname.split("/").some(looksLikeId)) return true;
+    for (const value of url.searchParams.values()) {
+      if (looksLikeId(value)) return true;
+    }
+    return false;
+  }
+
+  function markItem(a) {
+    if (isItemLink(a)) {
+      if (!a.hasAttribute("data-chatblur-item")) a.setAttribute("data-chatblur-item", "");
+    } else if (a.hasAttribute("data-chatblur-item")) {
+      a.removeAttribute("data-chatblur-item");
+    }
+  }
+
   // ---------- Demo-Chats ----------
   const CANDIDATES = [
     "a",
@@ -68,7 +123,9 @@
     "[role='listitem']",
     "[role='menuitem']",
     "[cmdk-item]",
-    "[data-testid^='history-item']"
+    "[data-testid^='history-item']",
+    "[data-test-id='conversation']",
+    "[role='button']"
   ].join(",");
 
   function normalize(text) {
@@ -86,6 +143,7 @@
   }
 
   function evaluate(el) {
+    if (el.tagName === "A") markItem(el);
     if (isDemo(el)) {
       if (!el.hasAttribute("data-chatblur-demo")) el.setAttribute("data-chatblur-demo", "");
     } else if (el.hasAttribute("data-chatblur-demo")) {
@@ -125,9 +183,7 @@
 
   function apply() {
     applyRootState();
-    if (settings.enabled) {
-      scanAll();
-    }
+    scanAll();
     if (titleProtectionActive()) {
       enforceTitle();
     } else {
@@ -136,16 +192,18 @@
   }
 
   // ---------- Beobachter ----------
+  // Läuft immer (auch bei „aus“), damit beim Einschalten sofort alles
+  // markiert ist. Die Unschärfe selbst wirkt nur bei „an“.
   const observer = new MutationObserver((records) => {
-    if (!settings.enabled) return;
-    if (ready) {
-      for (const r of records) {
-        evaluateAncestors(r.target);
-        if (r.type === "childList") {
-          r.addedNodes.forEach((n) => {
-            if (n.nodeType === Node.ELEMENT_NODE) evaluateSubtree(n);
-          });
-        }
+    if (!alive()) return stop();
+    for (const r of records) {
+      evaluateAncestors(r.target);
+      if (r.type === "childList") {
+        r.addedNodes.forEach((n) => {
+          if (n.nodeType === Node.ELEMENT_NODE) evaluateSubtree(n);
+        });
+      } else if (r.type === "attributes" && r.target.tagName === "A") {
+        markItem(r.target);
       }
     }
     enforceTitle();
@@ -154,11 +212,14 @@
   observer.observe(root, {
     subtree: true,
     childList: true,
-    characterData: true
+    characterData: true,
+    attributes: true,
+    attributeFilter: ["href"]
   });
 
   // Die Seite könnte unser Attribut am <html> beim Neuaufbau entfernen → neu setzen.
   const rootObserver = new MutationObserver(() => {
+    if (!alive()) return stop();
     if (ready) applyRootState();
   });
 
@@ -167,17 +228,15 @@
     attributeFilter: ["data-chatblur", "style"]
   });
 
-  // ---------- Einstellungen laden und auf Änderungen hören ----------
-  function safe(fn) {
-    try {
-      fn();
-    } catch (e) {
-      // Extension wurde neu geladen/aktualisiert: Dieses alte Skript ist
-      // nicht mehr verbunden. Nichts tun, der Zustand bleibt wie er ist.
-    }
+  function stop() {
+    observer.disconnect();
+    rootObserver.disconnect();
   }
 
-  safe(() => {
+  window.__chatBlur = { alive, stop };
+
+  // ---------- Einstellungen laden und auf Änderungen hören ----------
+  try {
     chrome.storage.local.get(DEFAULTS).then((stored) => {
       settings = { ...DEFAULTS, ...stored };
       ready = true;
@@ -192,5 +251,13 @@
       ready = true;
       apply();
     });
-  });
+  } catch (e) {
+    // Extension wurde neu geladen/aktualisiert: Dieses Skript ist nicht mehr
+    // verbunden. Die neue Version übernimmt.
+    stop();
+  }
+
+  // Erste Markierung sofort, falls die Seite schon geladen ist
+  // (z. B. nach einem Update in einem offenen Tab).
+  if (document.body) scanAll();
 })();
