@@ -1,0 +1,13 @@
+/*
+  Chat-Blur – gemeinsame Regeln für alle Tools.
+
+  Die Unschärfe selbst steht in den Dateien unter src/sites/.
+  Dort sind die Selektoren in :where(...) verpackt, damit diese
+  Ausnahmen hier immer gewinnen.
+*/
+
+/* Demo-Chats: Titel beginnt mit dem Marker (Standard „DEMO“) → immer lesbar. */
+html[data-chatblur="on"] [data-chatblur-demo],
+html[data-chatblur="on"] [data-chatblur-demo] * {
+  filter: none !important;
+}

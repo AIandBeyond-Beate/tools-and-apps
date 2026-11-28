@@ -1,0 +1,46 @@
+/*
+  Chat-Blur – ChatGPT (chatgpt.com)
+
+  Erfasst:
+  - Chat-Verlauf in der Seitenleiste
+  - Projekte und eigene GPTs (Links auf /g/...)
+  - Chats innerhalb von Projekten
+  - Such-Dialog („Chats durchsuchen“)
+
+  Links innerhalb von Antworten (z. B. youtube.com/c/...) werden bewusst
+  nicht erfasst: Es zählen nur Links, die mit /c/ oder /g/ beginnen.
+
+  Wenn ChatGPT sein Layout ändert: neue Selektoren in BEIDE Listen unten
+  eintragen (Unschärfe + Hover).
+*/
+
+html[data-chatblur="on"] :where(
+  a[href^="/c/"],
+  a[href^="https://chatgpt.com/c/"],
+  a[href^="/g/"],
+  a[href^="https://chatgpt.com/g/"],
+  nav a[href*="/c/"],
+  #history a,
+  [data-testid^="history-item"],
+  [role="dialog"] a[href*="/c/"],
+  [role="dialog"] [role="option"],
+  [role="listbox"] [role="option"]
+) {
+  filter: blur(var(--chatblur-strength, 8px)) !important;
+  transition: filter 0.15s ease !important;
+}
+
+html[data-chatblur="on"] :where(
+  a[href^="/c/"],
+  a[href^="https://chatgpt.com/c/"],
+  a[href^="/g/"],
+  a[href^="https://chatgpt.com/g/"],
+  nav a[href*="/c/"],
+  #history a,
+  [data-testid^="history-item"],
+  [role="dialog"] a[href*="/c/"],
+  [role="dialog"] [role="option"],
+  [role="listbox"] [role="option"]
+):hover {
+  filter: none !important;
+}

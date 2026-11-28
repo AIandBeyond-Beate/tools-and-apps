@@ -1,0 +1,69 @@
+/*
+  Chat-Blur – Microsoft 365 Copilot (m365.cloud.microsoft, copilot.cloud.microsoft)
+
+  ACHTUNG – Annahme: Die Seitenstruktur von Microsoft 365 Copilot im
+  eingeloggten Zustand ist nicht öffentlich dokumentiert. Diese Selektoren
+  sind bewusst breit gewählt (lieber zu viel unscharf als zu wenig) und
+  müssen mit einem echten Account geprüft werden.
+
+  Erfasst:
+  - Chat-Verlauf / Unterhaltungen in der Navigation
+  - Agents und Notizbücher/Seiten in der Navigation
+  - Suchergebnisse in Dialogen und Auswahllisten
+
+  Wenn Copilot sein Layout ändert: neue Selektoren in BEIDE Listen unten
+  eintragen (Unschärfe + Hover).
+*/
+
+html[data-chatblur="on"] :where(
+  a[href*="/chat/conversation"],
+  a[href*="conversationId="],
+  a[href*="/chat/entity"],
+  a[href*="/pages/"],
+  a[href*="/notebooks/"],
+  nav [role="treeitem"],
+  nav [role="listitem"],
+  [role="navigation"] [role="treeitem"],
+  [role="navigation"] [role="listitem"],
+  nav [data-testid*="conversation" i],
+  [role="navigation"] [data-testid*="conversation" i],
+  [data-testid*="chathistory" i] [role="listitem"],
+  [data-testid*="chathistory" i] [role="treeitem"],
+  [aria-label*="Chatverlauf" i] [role="listitem"],
+  [aria-label*="Chatverlauf" i] [role="treeitem"],
+  [aria-label*="Chat history" i] [role="listitem"],
+  [aria-label*="Chat history" i] [role="treeitem"],
+  [aria-label*="Unterhaltungen" i] [role="listitem"],
+  [aria-label*="Conversations" i] [role="listitem"],
+  [role="dialog"] [role="option"],
+  [role="listbox"] [role="option"]
+) {
+  filter: blur(var(--chatblur-strength, 8px)) !important;
+  transition: filter 0.15s ease !important;
+}
+
+html[data-chatblur="on"] :where(
+  a[href*="/chat/conversation"],
+  a[href*="conversationId="],
+  a[href*="/chat/entity"],
+  a[href*="/pages/"],
+  a[href*="/notebooks/"],
+  nav [role="treeitem"],
+  nav [role="listitem"],
+  [role="navigation"] [role="treeitem"],
+  [role="navigation"] [role="listitem"],
+  nav [data-testid*="conversation" i],
+  [role="navigation"] [data-testid*="conversation" i],
+  [data-testid*="chathistory" i] [role="listitem"],
+  [data-testid*="chathistory" i] [role="treeitem"],
+  [aria-label*="Chatverlauf" i] [role="listitem"],
+  [aria-label*="Chatverlauf" i] [role="treeitem"],
+  [aria-label*="Chat history" i] [role="listitem"],
+  [aria-label*="Chat history" i] [role="treeitem"],
+  [aria-label*="Unterhaltungen" i] [role="listitem"],
+  [aria-label*="Conversations" i] [role="listitem"],
+  [role="dialog"] [role="option"],
+  [role="listbox"] [role="option"]
+):hover {
+  filter: none !important;
+}

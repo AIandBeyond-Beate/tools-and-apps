@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat-Blur – Einstellungen</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <header>
+      <img src="../icons/icon48.png" alt="" width="40" height="40">
+      <div>
+        <h1>Chat-Blur</h1>
+        <p class="sub">Schutz beim Bildschirmteilen für Claude, ChatGPT und Microsoft 365 Copilot</p>
+      </div>
+    </header>
+
+    <section class="card status">
+      <div>
+        <h2>Schutz</h2>
+        <p id="status-text">…</p>
+      </div>
+      <button id="toggle" type="button">…</button>
+    </section>
+
+    <section class="card">
+      <h2>Demo-Marker</h2>
+      <p>Chats, deren Titel mit diesem Wort beginnt, bleiben immer lesbar. Groß-/Kleinschreibung egal. Leer lassen = alles unscharf.</p>
+      <input id="marker" type="text" maxlength="40" placeholder="DEMO" autocomplete="off">
+      <p class="hint">Beispiel: „DEMO Angebotsmail“ bleibt sichtbar, „Kunde Müller Angebot“ wird unscharf.</p>
+    </section>
+
+    <section class="card">
+      <h2>Stärke der Unschärfe</h2>
+      <div class="row">
+        <input id="strength" type="range" min="2" max="16" step="1">
+        <output id="strength-value">8 px</output>
+      </div>
+      <p class="preview-label">Vorschau:</p>
+      <p id="preview" class="preview">Kunde Müller GmbH – Angebot Q4</p>
+    </section>
+
+    <section class="card">
+      <h2>Tab-Titel schützen</h2>
+      <label class="check">
+        <input id="protectTitle" type="checkbox">
+        <span>Im Browser-Tab nur „Claude“, „ChatGPT“ bzw. „Microsoft 365 Copilot“ anzeigen, solange der Schutz an ist</span>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>Tastenkürzel</h2>
+      <p>Aktuell: <strong id="shortcut">Alt+Shift+B</strong></p>
+      <button id="shortcuts" type="button" class="secondary">Tastenkürzel ändern</button>
+    </section>
+
+    <section class="card privacy">
+      <h2>Datenschutz</h2>
+      <ul>
+        <li>Die Extension sendet keine Daten ins Internet.</li>
+        <li>Gespeichert werden nur An/Aus und diese Einstellungen, lokal in deinem Browser.</li>
+        <li>Zugriff nur auf claude.ai, chatgpt.com und Microsoft 365 Copilot.</li>
+      </ul>
+    </section>
+
+    <p id="saved" class="saved" aria-live="polite"></p>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

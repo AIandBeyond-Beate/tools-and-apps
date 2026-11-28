@@ -1,0 +1,37 @@
+/*
+  Chat-Blur – Claude (claude.ai)
+
+  Erfasst:
+  - Chat-Liste in der Seitenleiste (inkl. „Markiert“/Starred)
+  - Projekte in der Seitenleiste und auf der Projekte-Seite
+  - Seite „Chats“ (/recents) inkl. Suchtreffer
+  - Such-Dialog (Strg+K / Cmd+K)
+
+  Wenn Claude sein Layout ändert: neue Selektoren in BEIDE Listen unten
+  eintragen (Unschärfe + Hover).
+*/
+
+html[data-chatblur="on"] :where(
+  a[href^="/chat/"],
+  a[href^="https://claude.ai/chat/"],
+  a[href^="/project/"],
+  a[href^="https://claude.ai/project/"],
+  [role="dialog"] [role="option"],
+  [role="dialog"] [cmdk-item],
+  [role="listbox"] [role="option"]
+) {
+  filter: blur(var(--chatblur-strength, 8px)) !important;
+  transition: filter 0.15s ease !important;
+}
+
+html[data-chatblur="on"] :where(
+  a[href^="/chat/"],
+  a[href^="https://claude.ai/chat/"],
+  a[href^="/project/"],
+  a[href^="https://claude.ai/project/"],
+  [role="dialog"] [role="option"],
+  [role="dialog"] [cmdk-item],
+  [role="listbox"] [role="option"]
+):hover {
+  filter: none !important;
+}

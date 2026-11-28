@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "name": "Chat-Blur – Schutz beim Bildschirmteilen",
+  "short_name": "Chat-Blur",
+  "version": "1.0.0",
+  "description": "Macht Chat-Titel, Projekte und Suchergebnisse in Claude, ChatGPT und Microsoft 365 Copilot per Knopfdruck unscharf.",
+  "permissions": ["storage"],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "action": {
+    "default_title": "Chat-Blur: AUS – klicken zum Einschalten (Alt+Shift+B)",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "commands": {
+    "toggle-blur": {
+      "suggested_key": {
+        "default": "Alt+Shift+B",
+        "mac": "Alt+Shift+B"
+      },
+      "description": "Chat-Blur ein- oder ausschalten"
+    }
+  },
+  "options_page": "options/options.html",
+  "content_scripts": [
+    {
+      "matches": ["https://claude.ai/*"],
+      "css": ["src/blur.css", "src/sites/claude.css"],
+      "js": ["src/content.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://chatgpt.com/*", "https://chat.openai.com/*"],
+      "css": ["src/blur.css", "src/sites/chatgpt.css"],
+      "js": ["src/content.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://m365.cloud.microsoft/*",
+        "https://copilot.cloud.microsoft/*",
+        "https://www.microsoft365.com/*",
+        "https://microsoft365.com/*"
+      ],
+      "css": ["src/blur.css", "src/sites/copilot.css"],
+      "js": ["src/content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
