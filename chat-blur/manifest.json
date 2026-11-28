@@ -2,9 +2,12 @@
   "manifest_version": 3,
   "name": "Chat-Blur – Schutz beim Bildschirmteilen",
   "short_name": "Chat-Blur",
-  "version": "1.0.0",
-  "description": "Macht Chat-Titel, Projekte und Suchergebnisse in Claude, ChatGPT und Microsoft 365 Copilot per Knopfdruck unscharf.",
-  "permissions": ["storage"],
+  "version": "1.1.0",
+  "description": "Macht Chat-Titel, Projekte und Suchergebnisse in Claude, ChatGPT, Microsoft 365 Copilot und Gemini per Knopfdruck unscharf.",
+  "permissions": [
+    "storage",
+    "scripting"
+  ],
   "background": {
     "service_worker": "src/background.js"
   },
@@ -35,15 +38,30 @@
   "options_page": "options/options.html",
   "content_scripts": [
     {
-      "matches": ["https://claude.ai/*"],
-      "css": ["src/blur.css", "src/sites/claude.css"],
-      "js": ["src/content.js"],
+      "matches": [
+        "https://claude.ai/*"
+      ],
+      "css": [
+        "src/blur.css",
+        "src/sites/claude.css"
+      ],
+      "js": [
+        "src/content.js"
+      ],
       "run_at": "document_start"
     },
     {
-      "matches": ["https://chatgpt.com/*", "https://chat.openai.com/*"],
-      "css": ["src/blur.css", "src/sites/chatgpt.css"],
-      "js": ["src/content.js"],
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*"
+      ],
+      "css": [
+        "src/blur.css",
+        "src/sites/chatgpt.css"
+      ],
+      "js": [
+        "src/content.js"
+      ],
       "run_at": "document_start"
     },
     {
@@ -53,8 +71,26 @@
         "https://www.microsoft365.com/*",
         "https://microsoft365.com/*"
       ],
-      "css": ["src/blur.css", "src/sites/copilot.css"],
-      "js": ["src/content.js"],
+      "css": [
+        "src/blur.css",
+        "src/sites/copilot.css"
+      ],
+      "js": [
+        "src/content.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://gemini.google.com/*"
+      ],
+      "css": [
+        "src/blur.css",
+        "src/sites/gemini.css"
+      ],
+      "js": [
+        "src/content.js"
+      ],
       "run_at": "document_start"
     }
   ]

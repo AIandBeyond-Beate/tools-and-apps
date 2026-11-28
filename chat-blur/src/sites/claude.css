@@ -1,8 +1,10 @@
 /*
   Chat-Blur – Claude (claude.ai)
 
-  Erfasst:
-  - Chat-Liste in der Seitenleiste (inkl. „Markiert“/Starred)
+  Erfasst (zusätzlich zur allgemeinen ID-Regel aus content.js/blur.css):
+  - Chat-Liste in der Seitenleiste (inkl. „Angepinnt“)
+  - Claude Code: Sitzungsliste (/code/session_…)
+  - Artefakte (Startseite „Neueste Artefakte“ und Artefakte-Seite)
   - Projekte in der Seitenleiste und auf der Projekte-Seite
   - Seite „Chats“ (/recents) inkl. Suchtreffer
   - Such-Dialog (Strg+K / Cmd+K)
@@ -16,6 +18,10 @@ html[data-chatblur="on"] :where(
   a[href^="https://claude.ai/chat/"],
   a[href^="/project/"],
   a[href^="https://claude.ai/project/"],
+  a[href^="/code/session_"],
+  a[href^="https://claude.ai/code/session_"],
+  a[href^="/artifact/"],
+  a[href^="https://claude.ai/artifact/"],
   [role="dialog"] [role="option"],
   [role="dialog"] [cmdk-item],
   [role="listbox"] [role="option"]
@@ -29,6 +35,10 @@ html[data-chatblur="on"] :where(
   a[href^="https://claude.ai/chat/"],
   a[href^="/project/"],
   a[href^="https://claude.ai/project/"],
+  a[href^="/code/session_"],
+  a[href^="https://claude.ai/code/session_"],
+  a[href^="/artifact/"],
+  a[href^="https://claude.ai/artifact/"],
   [role="dialog"] [role="option"],
   [role="dialog"] [cmdk-item],
   [role="listbox"] [role="option"]

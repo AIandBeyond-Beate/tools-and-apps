@@ -58,7 +58,32 @@ async function init() {
   await updateBadge(settings.enabled);
 }
 
-chrome.runtime.onInstalled.addListener(init);
+// Nach Installation oder Update: Chat-Blur sofort in alle bereits offenen
+// Tabs der drei Tools laden. So muss niemand die Tabs neu laden.
+async function injectIntoOpenTabs() {
+  const groups = chrome.runtime.getManifest().content_scripts || [];
+  for (const group of groups) {
+    let tabs = [];
+    try {
+      tabs = await chrome.tabs.query({ url: group.matches });
+    } catch (e) {
+      continue;
+    }
+    for (const tab of tabs) {
+      try {
+        await chrome.scripting.insertCSS({ target: { tabId: tab.id }, files: group.css });
+        await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: group.js });
+      } catch (e) {
+        // Tab nicht erreichbar (z. B. gerade am Laden) – beim nächsten Laden greift es ohnehin.
+      }
+    }
+  }
+}
+
+chrome.runtime.onInstalled.addListener(async () => {
+  await init();
+  await injectIntoOpenTabs();
+});
 chrome.runtime.onStartup.addListener(init);
 // Auch beim Aufwachen des Service Workers das Abzeichen sicher setzen.
 getSettings().then((s) => updateBadge(s.enabled));

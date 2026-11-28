@@ -1,12 +1,14 @@
 # Chat-Blur – Schutz beim Bildschirmteilen
 
-Macht in **Claude**, **ChatGPT** und **Microsoft 365 Copilot** per Knopfdruck unscharf:
+Macht in **Claude** (inkl. Claude Code), **ChatGPT**, **Microsoft 365 Copilot** und **Gemini** per Knopfdruck unscharf:
 
-- 👉 Chat-Liste in der Seitenleiste
-- 👉 Projekte (und bei ChatGPT eigene GPTs)
+- 👉 Chat-Liste in der Seitenleiste, inkl. Angepinnt
+- 👉 Projekte, Designs, Artefakte, eigene GPTs und Gems
+- 👉 Claude Code: Sitzungsliste
+- 👉 Startseiten-Vorschläge wie „Neueste Artefakte“
 - 👉 Suchergebnisse
 - 👉 Verlauf-Seiten („Chats“, Projekt-Übersichten)
-- 👉 Tab-Titel im Browser (zeigt nur noch „Claude“, „ChatGPT“ bzw. „Microsoft 365 Copilot“)
+- 👉 Tab-Titel im Browser (zeigt nur noch „Claude“, „ChatGPT“, „Microsoft 365 Copilot“ bzw. „Gemini“)
 
 Demo-Chats bleiben lesbar: Alles, was im Titel mit **DEMO** beginnt.
 
@@ -36,7 +38,7 @@ Demo-Chats bleiben lesbar: Alles, was im Titel mit **DEMO** beginnt.
 
 1. Neue Version herunterladen und den alten Ordner ersetzen
 2. In `chrome://extensions` bzw. `edge://extensions` bei Chat-Blur auf den **Neu laden**-Pfeil klicken
-3. Offene Claude-/ChatGPT-/Copilot-Tabs einmal neu laden
+3. Fertig. Offene Tabs übernehmen die neue Version automatisch (ab Version 1.1).
 
 ---
 
@@ -66,7 +68,7 @@ Der Zustand bleibt gespeichert, auch nach Neustart des Browsers. Er gilt für al
 
 - ✅ Die Extension sendet **keine Daten** ins Internet
 - ✅ Gespeichert werden nur An/Aus und deine Einstellungen, lokal im Browser
-- ✅ Berechtigungen: nur „Speicher“ plus Zugriff auf claude.ai, chatgpt.com und Microsoft 365 Copilot
+- ✅ Berechtigungen: „Speicher“ (Einstellungen), „Skripte“ (nach einem Update offene Tabs sofort schützen) plus Zugriff auf claude.ai, chatgpt.com, Microsoft 365 Copilot und gemini.google.com
 - ✅ Kein Zugriff auf andere Websites, keine Tab-Liste, kein Verlauf
 - ✅ Der gesamte Code liegt offen in diesem Ordner
 
@@ -79,7 +81,8 @@ Der Zustand bleibt gespeichert, auch nach Neustart des Browsers. Er gilt für al
 - ➡️ **Adresszeile und Browser-Verlauf** zeigen beim Tippen alte Chat-Titel als Vorschlag. Das kann eine Extension nicht verhindern. Tipp: Vor dem Teilen nicht in die Adresszeile tippen, oder ein eigenes Browser-Profil für Präsentationen nutzen.
 - ➡️ **Der geöffnete Chat selbst** wird nicht unscharf (Überschrift und Inhalt). Öffne beim Teilen nur Demo-Chats.
 - ➡️ **Die Tools ändern ihre Seiten regelmäßig.** Taucht plötzlich etwas Lesbares auf: Screenshot machen (vorher selbst schwärzen) und Claude bitten, die Datei unter `src/sites/` anzupassen.
-- ➡️ **Microsoft 365 Copilot:** Die Regeln sind bewusst breit und noch nicht mit einem echten Account geprüft. Eventuell werden auch Navigationspunkte wie „Agents“ unscharf. Lieber zu viel als zu wenig.
+- ➡️ **Microsoft 365 Copilot und Gemini:** Die Regeln sind bewusst breit und noch nicht vollständig mit echten Accounts geprüft. Lieber zu viel unscharf als zu wenig.
+- ➡️ **Innerhalb eines geöffneten Chats** können Verweise auf andere Chats oder Artefakte ebenfalls unscharf werden. Das ist gewollt.
 
 ---
 
@@ -90,10 +93,12 @@ Der Zustand bleibt gespeichert, auch nach Neustart des Browsers. Er gilt für al
 | `manifest.json` | Name, Rechte, Websites, Tastenkürzel |
 | `src/background.js` | An/Aus, Abzeichen, Tastenkürzel |
 | `src/content.js` | Läuft auf den Websites: Schalter, Demo-Erkennung, Tab-Titel |
-| `src/blur.css` | Demo-Ausnahme |
-| `src/sites/*.css` | Was pro Tool unscharf wird (hier anpassen, wenn ein Tool sein Layout ändert) |
+| `src/blur.css` | Allgemeine ID-Regel und Demo-Ausnahme |
+| `src/sites/*.css` | Zusätzliche Regeln pro Tool (hier anpassen, wenn ein Tool sein Layout ändert) |
 | `options/` | Einstellungsseite |
 | `test/` | Automatischer Test mit Nachbau-Seiten |
+
+Allgemeine ID-Regel: Jeder Link auf derselben Website, dessen Adresse eine ID enthält (z. B. `/chat/9f1c…`, `/code/session_01…`), gilt als Einzel-Element und wird unscharf. Menüpunkte wie `/projects` haben keine ID und bleiben lesbar. Damit sind auch neue Element-Typen automatisch abgedeckt.
 
 Sicher beim Laden: Die Seite startet unscharf, bis feststeht, dass der Schutz aus ist. So blitzt nichts auf.
 
@@ -103,4 +108,7 @@ Test ausführen (braucht Node.js und Playwright):
 node chat-blur/test/run-tests.js
 ```
 
-Version 1.0.0 – November 2026
+## Versionen
+
+- **1.1.0** (November 2026): Gemini neu. Allgemeine ID-Regel für Designs, Artefakte, Claude-Code-Sitzungen und Copilot-Projekte. Offene Tabs übernehmen Updates ohne Neuladen.
+- **1.0.0** (November 2026): Erste Version für Claude, ChatGPT, Microsoft 365 Copilot
